@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Operations Apps with Google Sheets | Adalo Use Case</title>
+    <meta name="description" content="Adalo is the AI-powered no-code platform for building database-driven field operations apps. Build for web, iOS, and Android from one editor. Publish to App Store and Google Play.">
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --teal: #009885;
+            --teal-dark: #007D6E;
+            --gold: #FFBB00;
+            --red: #EF4D30;
+            --navy: #333333;
+            --navy-light: #121212;
+            --gray-50: #F7F9FC;
+            --gray-100: #E8ECF4;
+            --gray-600: #6C757D;
+            --gray-800: #121212;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background: var(--white);
+            overflow-x: hidden;
+        }
+
+        .nav {
+            background: var(--white);
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-100);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy);
+            text-decoration: none;
+        }
+
+        .nav-brand span {
+            color: var(--teal);
+        }
+
+        .nav-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            color: var(--white);
+            padding: 80px 24px 100px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(45deg, rgba(0, 152, 133, 0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(0, 152, 133, 0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(0, 152, 133, 0.03) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(0, 152, 133, 0.03) 75%);
+            background-size: 60px 60px;
+            background-position: 0 0, 0 30px, 30px -30px, -30px 0px;
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            margin-bottom: 32px;
+            opacity: 0.8;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .breadcrumb a {
+            color: var(--white);
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            opacity: 0.7;
+        }
+
+        .breadcrumb-separator {
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            max-width: 900px;
+        }
+
+        .use-case-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 152, 133, 0.15);
+            border: 1px solid rgba(0, 152, 133, 0.3);
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-highlight {
+            color: var(--yellow);
+        }
+
+        .hero-description {
+            font-size: clamp(18px, 2.5vw, 22px);
+            line-height: 1.7;
+            opacity: 0.95;
+            margin-bottom: 40px;
+            animation: slideUp 0.6s ease-out 0.3s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+            animation: slideUp 0.6s ease-out 0.4s both;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .section {
+            padding: 80px 24px;
+        }
+
+        .section-light {
+            background: var(--gray-50);
+        }
+
+        .section-header {
+            max-width: 800px;
+            margin-bottom: 60px;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: clamp(32px, 4.5vw, 42px);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            color: var(--navy);
+            letter-spacing: -0.01em;
+        }
+
+        .section-description {
+            font-size: 18px;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        .problem-solution {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            margin-top: 48px;
+        }
+
+        .problem-card,
+        .solution-card {
+            padding: 48px;
+            border-radius: 24px;
+            position: relative;
+        }
+
+        .problem-card {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+            border: 2px solid #FFD5D5;
+        }
+
+        .problem-card::before {
+            content: '⚠️';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 32px;
+            opacity: 0.3;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, #F0FFF4 0%, #E0F9E8 100%);
+            border: 2px solid #B8F4CC;
+        }
+
+        .solution-card::before {
+            content: '✓';
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            font-size: 48px;
+            color: #38A169;
+            opacity: 0.2;
+            font-weight: 700;
+        }
+
+        .card-title {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--navy);
+        }
+
+        .card-list {
+            list-style: none;
+        }
+
+        .card-list li {
+            padding: 12px 0 12px 32px;
+            position: relative;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .problem-card .card-list li::before {
+            content: '✕';
+            position: absolute;
+            left: 0;
+            color: #E53E3E;
+            font-weight: 700;
+        }
+
+        .solution-card .card-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #38A169;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .feature {
+            background: var(--white);
+            padding: 36px;
+            border-radius: 20px;
+            border: 2px solid var(--gray-100);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            border-color: var(--teal);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 152, 133, 0.2);
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(0, 152, 133, 0.35);
+        }
+
+        .feature h3 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--navy);
+        }
+
+        .feature p {
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        .workflow {
+            background: var(--white);
+        }
+
+        .workflow-steps {
+            display: grid;
+            gap: 0;
+            margin-top: 48px;
+            position: relative;
+        }
+
+        .workflow-step {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 32px;
+            padding: 32px 0;
+            position: relative;
+        }
+
+        .workflow-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 39px;
+            top: 80px;
+            bottom: -32px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--teal) 0%, var(--gray-100) 100%);
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: var(--teal);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            box-shadow: 0 8px 24px rgba(0, 152, 133, 0.4);
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-content h3 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--navy);
+        }
+
+        .step-content p {
+            color: var(--gray-600);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .step-details {
+            background: var(--gray-50);
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        .step-details-title {
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .columns-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .column-item {
+            background: var(--white);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            color: var(--navy);
+            border: 1px solid var(--gray-100);
+        }
+
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .screen-item {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--gray-100);
+            transition: border-color 0.2s;
+        }
+
+        .screen-item:hover {
+            border-color: var(--teal);
+        }
+
+        .screen-title {
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .screen-desc {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        .benefits {
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        .benefits h2 {
+            color: var(--white);
+        }
+
+        .benefits .section-description {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            margin-top: 48px;
+        }
+
+        .benefit-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-4px);
+            border-color: var(--yellow);
+        }
+
+        .benefit-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .benefit-card h3 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--gold);
+        }
+
+        .benefit-card p {
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.7;
+        }
+
+        .best-practices {
+            background: var(--gray-50);
+        }
+
+        .practices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .practice-card {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 16px;
+            border-left: 4px solid var(--teal);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .practice-card h3 {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .practice-icon {
+            font-size: 20px;
+        }
+
+        .practice-card p {
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        .requirements {
+            background: var(--white);
+        }
+
+        .requirements-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .requirement-card {
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%);
+            padding: 32px;
+            border-radius: 16px;
+            border: 2px solid var(--gray-100);
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .requirement-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--teal);
+            color: var(--white);
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .requirement-content h4 {
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .requirement-content p {
+            color: var(--gray-600);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+            padding: 100px 24px;
+            text-align: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.03) 10px,
+                    rgba(255, 255, 255, 0.03) 20px
+                );
+        }
+
+        .cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-section h2 {
+            color: var(--white);
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 20px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            line-height: 1.7;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .btn-white {
+            background: var(--white);
+            color: var(--teal);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-white:hover {
+            background: var(--gray-50);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 2px solid var(--white);
+        }
+
+        .btn-outline:hover {
+            background: var(--white);
+            color: var(--teal);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 24px 80px;
+            }
+
+            .problem-solution {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .workflow-step {
+                grid-template-columns: 60px 1fr;
+                gap: 20px;
+            }
+
+            .step-number {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .workflow-step:not(:last-child)::after {
+                left: 29px;
+            }
+
+            .screens-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero-stats {
+                gap: 32px;
+            }
+        }
+
+        .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover .arrow {
+            transform: translateX(4px);
+        }
+        
+        .faq-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--white);
+            border: 2px solid var(--gray-100);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: var(--teal);
+            box-shadow: 0 4px 20px rgba(0, 152, 133, 0.1);
+        }
+
+        .faq-question {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 16px;
+        }
+
+        .faq-answer p {
+            color: var(--gray-600);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .app-types-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 48px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--white);
+            border: 2px solid var(--gray-100);
+            border-radius: 100px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--navy);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .app-chip:hover {
+            border-color: var(--teal);
+            background: rgba(0, 152, 133, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .chip-icon {
+            font-size: 20px;
+        }
+
+        .chip-text {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="https://www.adalo.com/" class="nav-brand">Adalo</a>
+            <div class="nav-tag">Use Case</div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="https://www.adalo.com/">Home</a>
+                <span class="breadcrumb-separator">→</span>
+                <a href="https://www.adalo.com/google-sheets">Google Sheets</a>
+                <span class="breadcrumb-separator">→</span>
+                <span>Field Operations</span>
+            </div>
+            <div class="hero-content">
+                <div class="use-case-badge">
+                    📱 Field Operations
+                </div>
+                <h1>
+                    <span class="hero-highlight">Empower Your Field Teams</span> with Real-Time Checklist & Issue Reporting
+                </h1>
+                <p class="hero-description">
+                    Adalo is the AI-powered no-code platform for building database-driven web and native iOS and Android apps from a single editor. Turn your operations spreadsheet into a mobile app that keeps field technicians connected, productive, and synchronized with your central operations team. One app, published to the App Store and Google Play—no complex development required.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-value">Real-Time</div>
+                        <div class="stat-label">Updates & Sync</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">Zero</div>
+                        <div class="stat-label">Manual Data Entry</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">Mobile-Friendly</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section section-light">
+        <div class="container">
+            <div class="section-header" style="text-align: center; max-width: 900px; margin: 0 auto 60px;">
+                <h2>Build Any Field Operations App You Can Imagine</h2>
+                <p class="section-description">
+                    From simple checklists to complex field service systems—if you can organize it in Google Sheets, you can build it
+                </p>
+            </div>
+
+            <div class="app-types-grid">
+                <div class="app-chip">
+                    <div class="chip-icon">🔧</div>
+                    <div class="chip-text">Service Dispatch</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📋</div>
+                    <div class="chip-text">Inspection Checklist</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📦</div>
+                    <div class="chip-text">Delivery Tracker</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🏗️</div>
+                    <div class="chip-text">Site Management</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">⚡</div>
+                    <div class="chip-text">Work Order System</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📍</div>
+                    <div class="chip-text">Route Planning</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🚨</div>
+                    <div class="chip-text">Incident Reporting</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">⏱️</div>
+                    <div class="chip-text">Time Tracking</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📸</div>
+                    <div class="chip-text">Photo Documentation</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🔍</div>
+                    <div class="chip-text">Asset Inspection</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📊</div>
+                    <div class="chip-text">Field Dashboard</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">✅</div>
+                    <div class="chip-text">Safety Compliance</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🌡️</div>
+                    <div class="chip-text">Equipment Monitoring</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">📝</div>
+                    <div class="chip-text">Daily Report Logger</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🎫</div>
+                    <div class="chip-text">Ticket Management</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">🔄</div>
+                    <div class="chip-text">Job Scheduling</div>
+                </div>
+                <div class="app-chip">
+                    <div class="chip-icon">💬</div>
+                    <div class="chip-text">Team Communication</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">The Challenge</span>
+                <h2>Field Operations Shouldn't Be This Complicated</h2>
+                <p class="section-description">
+                    Field teams face constant friction between getting work done and keeping operations informed. Traditional tools create more problems than they solve.
+                </p>
+            </div>
+
+            <div class="problem-solution">
+                <div class="problem-card">
+                    <h3 class="card-title">Traditional Challenges</h3>
+                    <ul class="card-list">
+                        <li>Technicians juggling clipboards, phones, and paperwork</li>
+                        <li>Operations teams manually consolidating field reports</li>
+                        <li>Task status buried in email threads and text messages</li>
+                        <li>Issues discovered in the field lost in translation</li>
+                        <li>Delayed visibility into what's happening on-site</li>
+                        <li>Duplicate data entry across multiple systems</li>
+                    </ul>
+                </div>
+
+                <div class="solution-card">
+                    <h3 class="card-title">The SheetBridge Solution</h3>
+                    <ul class="card-list">
+                        <li>Single mobile app for all field activities</li>
+                        <li>Instant sync between field teams and operations</li>
+                        <li>Real-time task status visible to everyone</li>
+                        <li>Issues logged immediately with full context</li>
+                        <li>Live dashboard for operations oversight</li>
+                        <li>Your existing spreadsheet as the single source of truth</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section section-light">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Key Features</span>
+                <h2>Everything Field Teams Need in One App</h2>
+                <p class="section-description">
+                    Built for the unique demands of field operations with features that actually make technicians' jobs easier.
+                </p>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">📋</div>
+                    <h3>Task Management</h3>
+                    <p>View assigned tasks, update status, add notes, and mark completion—all synced instantly to your operations spreadsheet.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🚨</div>
+                    <h3>Issue Reporting</h3>
+                    <p>Log problems as they're discovered with priority levels, issue types, timestamps, and detailed notes that flow directly into operations.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">📍</div>
+                    <h3>Site Information</h3>
+                    <p>Access site details, location codes, and relevant context right in the app. Everything technicians need at their fingertips.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Bidirectional Sync</h3>
+                    <p>Changes in the field appear instantly in Google Sheets. New tasks added to the spreadsheet appear immediately in the app.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">👤</div>
+                    <h3>Personalized Views</h3>
+                    <p>Technicians see only their assigned tasks. Filter by due date, status, priority, or site for focused workflows.</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Operations Dashboard</h3>
+                    <p>Operations teams get a live view of all field activities, task completion rates, and outstanding issues—all in familiar spreadsheets.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section workflow">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Implementation</span>
+                <h2>From Spreadsheet to Field App in Four Steps</h2>
+                <p class="section-description">
+                    Get your field operations app up and running quickly without disrupting existing workflows.
+                </p>
+            </div>
+
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Structure Your Spreadsheet</h3>
+                        <p>Create a Google Sheet with columns that match your field operations workflow. Keep your existing structure or optimize it for mobile use.</p>
+                        
+                        <div class="step-details">
+                            <div class="step-details-title">Essential Columns:</div>
+                            <div class="columns-list">
+                                <div class="column-item">site_name</div>
+                                <div class="column-item">task_name</div>
+                                <div class="column-item">assigned_to</div>
+                                <div class="column-item">due_date</div>
+                                <div class="column-item">status</div>
+                                <div class="column-item">notes</div>
+                                <div class="column-item">priority</div>
+                                <div class="column-item">issue_type</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Connect via SheetBridge</h3>
+                        <p>In Adalo, add an External Collection, select SheetBridge, and paste your Google Sheet link. SheetBridge automatically detects your columns and creates the connection—no configuration needed.</p>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Build Field Team Screens</h3>
+                        <p>Create the views your technicians need to be productive in the field. Each screen serves a specific purpose in the daily workflow.</p>
+                        
+                        <div class="step-details">
+                            <div class="step-details-title">Recommended Screens:</div>
+                            <div class="screens-grid">
+                                <div class="screen-item">
+                                    <div class="screen-title">Today's Tasks</div>
+                                    <div class="screen-desc">Filter by due date to show what needs attention today</div>
+                                </div>
+                                <div class="screen-item">
+                                    <div class="screen-title">My Tasks</div>
+                                    <div class="screen-desc">Personal view filtered by assigned_to for each technician</div>
+                                </div>
+                                <div class="screen-item">
+                                    <div class="screen-title">Task Detail</div>
+                                    <div class="screen-desc">View and edit status, add notes, log completion times</div>
+                                </div>
+                                <div class="screen-item">
+                                    <div class="screen-title">Report Issue</div>
+                                    <div class="screen-desc">Quick form to log new issues with priority and type</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Enable Write-Back Capabilities</h3>
+                        <p>Configure forms and actions to update your spreadsheet. When technicians complete tasks or report issues, changes sync instantly to Google Sheets where operations can see everything in real time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section benefits">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label" style="color: var(--yellow);">Business Impact</span>
+                <h2>Measurable Benefits for Your Operations</h2>
+                <p class="section-description">
+                    SheetBridge transforms how field teams work and how operations teams manage them.
+                </p>
+            </div>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚡</div>
+                    <h3>Faster Task Completion</h3>
+                    <p>Technicians spend less time on paperwork and more time completing tasks. Real-time updates eliminate end-of-day reporting.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">👁️</div>
+                    <h3>Complete Visibility</h3>
+                    <p>Operations knows exactly what's happening in the field at any moment. No more waiting for daily reports or status calls.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎯</div>
+                    <h3>Reduced Errors</h3>
+                    <p>Single data entry eliminates transcription errors. Dropdown fields ensure consistent status values across the team.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">📈</div>
+                    <h3>Better Decision Making</h3>
+                    <p>Live data enables proactive resource allocation. Spot patterns in issues and delays before they become problems.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">💪</div>
+                    <h3>Team Empowerment</h3>
+                    <p>Field teams work autonomously with all the information they need. Less radio traffic, fewer phone calls, more productivity.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔧</div>
+                    <h3>Easy to Maintain</h3>
+                    <p>Update your workflow by editing the spreadsheet. Add columns, change statuses, adjust priorities—no developer needed.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section best-practices">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Best Practices</span>
+                <h2>Tips for Success</h2>
+                <p class="section-description">
+                    Learn from teams who've successfully deployed SheetBridge for field operations.
+                </p>
+            </div>
+
+            <div class="practices-grid">
+                <div class="practice-card">
+                    <h3><span class="practice-icon">📋</span> Consistent Status Values</h3>
+                    <p>Use dropdowns or consistent terminology for status fields (Not Started, In Progress, Done) to avoid messy data like "done", "Done", "DONE".</p>
+                </div>
+
+                <div class="practice-card">
+                    <h3><span class="practice-icon">🗂️</span> Separate Issues Tab</h3>
+                    <p>Consider a dedicated sheet tab for issues if you want them tracked independently from tasks, allowing for richer issue history.</p>
+                </div>
+
+                <div class="practice-card">
+                    <h3><span class="practice-icon">✉️</span> Email Matching</h3>
+                    <p>Add an assigned_to_email column if you match users by email, making it easier to filter tasks for logged-in team members.</p>
+                </div>
+
+                <div class="practice-card">
+                    <h3><span class="practice-icon">📷</span> Photo Documentation</h3>
+                    <p>Include a photo_url column if technicians need to document issues visually. Store images in Google Drive and link them.</p>
+                </div>
+
+                <div class="practice-card">
+                    <h3><span class="practice-icon">🚨</span> Priority System</h3>
+                    <p>Implement a clear priority scheme (Low, Medium, High, Critical) so urgent issues get immediate attention.</p>
+                </div>
+
+                <div class="practice-card">
+                    <h3><span class="practice-icon">📊</span> Admin Dashboard</h3>
+                    <p>Create an operations screen that groups tasks by status and highlights overdue items (due_date < today AND status ≠ Done).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section requirements">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Requirements</span>
+                <h2>What You Need to Get Started</h2>
+            </div>
+
+            <div class="requirements-cards">
+                <div class="requirement-card">
+                    <div class="requirement-icon">💳</div>
+                    <div class="requirement-content">
+                        <h4>Adalo Plan</h4>
+                        <p>Professional, Team, or Business plan required for SheetBridge access</p>
+                    </div>
+                </div>
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">📊</div>
+                    <div class="requirement-content">
+                        <h4>Google Sheet</h4>
+                        <p>Spreadsheet with edit access and a clear header row structure</p>
+                    </div>
+                </div>
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">🔤</div>
+                    <div class="requirement-content">
+                        <h4>Unique Headers</h4>
+                        <p>Column names must be unique to prevent data sync issues</p>
+                    </div>
+                </div>
+
+                <div class="requirement-card">
+                    <div class="requirement-icon">📱</div>
+                    <div class="requirement-content">
+                        <h4>Mobile Access</h4>
+                        <p>Field teams need smartphones or tablets to run the Adalo app</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="background: white;">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Frequently Asked Questions</span>
+                <h2>Common Questions About Field Ops Apps</h2>
+            </div>
+
+            <div class="faq-container" itemscope itemtype="https://schema.org/FAQPage">
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">Can I build a field operations app with Adalo?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Yes. Adalo is the AI-powered no-code platform for building database-driven apps that work on web, iOS, and Android from a single editor. Field ops apps are perfect for Adalo because they require real-time data sync, mobile access, and the ability to publish to the App Store and Google Play for legitimacy and ease of distribution.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">Can my field operations app be published to the App Store and Google Play?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Yes. Adalo builds native iOS and Android apps that can be published directly to the App Store and Google Play. This gives your field teams a professional, downloadable app experience rather than just a web link.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">Do I need a database for a field operations app?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Yes. Field operations apps need to store task data, user assignments, status updates, and issue reports. Adalo provides a built-in visual database or you can connect to Google Sheets via SheetBridge. The database ensures real-time synchronization between field teams and operations.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">How long does it take to build a field ops app with Adalo?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Most field operations apps can be built in 1-2 weeks using Adalo's single editor and pre-built components. If you're using SheetBridge to connect an existing spreadsheet, you can have a working prototype in days. The timeline depends on complexity, number of features, and design customization.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">Is there a template for field operations apps?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Adalo offers various templates that can be adapted for field operations, including task management, service tracking, and checklist apps. You can start with a template and customize it to match your specific workflow, or build from scratch using Adalo's drag-and-drop editor.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                    <h3 class="faq-question" itemprop="name">Will my field team be able to update data in real-time?</h3>
+                    <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                        <p itemprop="text">Yes. Adalo apps sync data in real-time across all platforms. When a technician updates a task status or logs an issue on their phone, operations sees the change immediately in the spreadsheet or database. This works whether you're using Adalo's built-in database or SheetBridge.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 60px; text-align: center; padding: 40px; background: var(--gray-50); border-radius: 16px;">
+                <p style="font-size: 16px; color: var(--gray-600); margin-bottom: 20px;">
+                    Learn more about <a href="https://www.adalo.com/" style="color: var(--teal); font-weight: 600; text-decoration: none;">Adalo's no-code app builder</a>, <a href="https://www.adalo.com/google-sheets" style="color: var(--teal); font-weight: 600; text-decoration: none;">turning Google Sheets into apps</a>, or explore how to publish to the <a href="https://www.adalo.com/platform/app-store-publishing" style="color: var(--teal); font-weight: 600; text-decoration: none;">App Store</a> and <a href="https://www.adalo.com/platform/google-play-publishing" style="color: var(--teal); font-weight: 600; text-decoration: none;">Google Play</a>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Modernize Your Field Operations?</h2>
+            <p>
+                Join operations teams who've eliminated paperwork, reduced errors, and empowered their field technicians with real-time mobile tools built on their existing spreadsheets.
+            </p>
+            <div class="cta-buttons">
+                <a href="https://www.adalo.com/google-sheets" class="btn btn-white">
+                    Build Your Field App with Adalo
+                    <span class="arrow">→</span>
+                </a>
+                <a href="https://www.adalo.com/google-sheets" class="btn btn-outline">
+                    Explore More Use Cases
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        // Animate elements on scroll
+        document.querySelectorAll('.feature, .workflow-step, .benefit-card, .practice-card, .requirement-card').forEach((el) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
